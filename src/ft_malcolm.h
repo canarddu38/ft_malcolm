@@ -22,7 +22,7 @@ typedef struct
 {
 	struct ether_header	eth;
 	struct ether_arp	arp;
-} arp_frame;
+}	arp_frame;
 
 int	parse_mac(const char *text, uint8_t mac[6]);
 

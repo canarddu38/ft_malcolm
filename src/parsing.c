@@ -17,21 +17,21 @@ static int	hex_value(char c)
 int	parse_mac(const char *text, uint8_t mac[6])
 {
 	int	i;
-	int	hi;
-	int	lo;
+	int	first_char;
+	int	second_char;
 
 	if (!text || strlen(text) != 17)
-		return (0);
+		return 0;
 	
 	i = 0;
 	while (i < 6)
 	{
-		hi = hex_value(text[i * 3]);
-		lo = hex_value(text[i * 3 + 1]);
-		if (hi < 0 || lo < 0 || (i < 5 && text[i * 3 + 2] != ':'))
+		first_char = hex_value(text[i * 3]);
+		second_char = hex_value(text[i * 3 + 1]);
+		if (first_char < 0 || second_char < 0 || (i < 5 && text[i * 3 + 2] != ':'))
 			return 0;
 		
-		mac[i] = (uint8_t)(hi * 16 + lo);
+		mac[i] = (uint8_t)(first_char * 16 + second_char);
 		i++;
 	}
 	return (1);

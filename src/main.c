@@ -1,5 +1,8 @@
 #include "ft_malcolm.h"
 
+#define COLOR_ANSI_RED		"\033[31m"
+#define COLOR_ANSI_RESET	"\033[0m"
+
 static volatile sig_atomic_t g_running = 1;
 
 static void	on_signal(int signal_number)
@@ -8,10 +11,10 @@ static void	on_signal(int signal_number)
 	g_running = 0;
 }
 
-static int	fail(const char *message)
+static int	fail(const char *message, char *arg1)
 {
-	fprintf(stderr, "ft_malcolm: %s\n", message);
-	return (1);
+	fprintf(stderr, COLOR_ANSI_RED "ERROR" COLOR_ANSI_RESET ": %s\n", message, arg1?arg1:"");
+	return 1;
 }
 
 static int	find_interface(struct in_addr source, struct in_addr target, char name[IFNAMSIZ], unsigned int *index)
@@ -68,8 +71,8 @@ static int	is_target_request(const arp_frame *frame, struct in_addr source, stru
 
 static int	send_reply(int fd, unsigned int ifindex, const arp_frame *request, struct in_addr source, const uint8_t source_mac[6])
 {
-	arp_frame				 reply;
-	struct sockaddr_ll	 destination;
+	arp_frame				reply;
+	struct sockaddr_ll		destination;
 
 	memset(&reply, 0, sizeof(reply));
 	memcpy(reply.eth.ether_dhost, request->eth.ether_shost, 6);
@@ -116,56 +119,41 @@ int	main(int argc, char **argv)
 	int					fd;
 
 	if (argc != 5)
-		return fail("Usage: ./ft_malcolm source_ip source_mac target_ip target_mac");
+		return fail("Usage: ./%s source_ip source_mac target_ip target_mac", argv[0]);
 	
 	// parse and load ips and macs
 	if (inet_pton(AF_INET, argv[1], &source) != 1)
-	{
-		fprintf(stderr, "ft_malcolm: unknown host or invalid IP address: (%s).\n", argv[1]);
-		return 1;
-	}
+		return fail("Unknown host or invalid IP address: (%s).\n", argv[1]);
 	if (!parse_mac(argv[2], source_mac))
-	{
-		fprintf(stderr, "ft_malcolm: invalid mac address: (%s)\n", argv[2]);
-		return 1;
-	}
+		return fail("Invalid mac address: (%s)\n", argv[2]);
 	if (inet_pton(AF_INET, argv[3], &target) != 1)
-	{
-		fprintf(stderr, "ft_malcolm: unknown host or invalid IP address: (%s).\n", argv[3]);
-		return (1);
-	}
+		return fail("Unknown host or invalid IP address: (%s).\n", argv[3]);
 	if (!parse_mac(argv[4], target_mac))
-	{
-		fprintf(stderr, "ft_malcolm: invalid mac address: (%s)\n", argv[4]);
-		return (1);
-	}
+		return fail("Invalid mac address: (%s)\n", argv[4]);
 
 	// check root
 	if (getuid() != 0)
-		return (fail("must be run as root to capture and send ARP packets"));
+		return fail("must be run as root to capture and send ARP packets", 0);
 	
 	if (!find_interface(source, target, interface, &ifindex))
-		return (fail("no available interface found for the source and target addresses"));
+		return fail("no available interface found for the source and target addresses", 0);
 	
 	printf("Found available interface: %s\n", interface);
 	fd = socket(AF_PACKET, SOCK_RAW, htons(ETH_P_ARP));
 	if (fd < 0)
-	{
-		fprintf(stderr, "ft_malcolm: socket: %s\n", strerror(errno));
-		return (1);
-	}
+		return fail("Socket: %s\n", strerror(errno));
+
+	
 	memset(&action, 0, sizeof(action));
 	
 	// detect ctrlc
 	action.sa_handler = on_signal;
 
-
 	sigemptyset(&action.sa_mask);
 	if (sigaction(SIGINT, &action, NULL) < 0)
 	{
-		fprintf(stderr, "ft_malcolm: sigaction: %s\n", strerror(errno));
 		close(fd);
-		return (1);
+		return fail("Sigaction: %s\n", strerror(errno));	
 	}
 
 	while (g_running)
@@ -179,9 +167,8 @@ int	main(int argc, char **argv)
 			if (errno == EINTR)
 				continue;
 			
-			fprintf(stderr, "ft_malcolm: recvfrom: %s\n", strerror(errno));
 			close(fd);
-			return 1;
+			return fail("Recvfrom: %s\n", strerror(errno));
 		}
 
 		if ((size_t)size < sizeof(frame) || from.sll_ifindex != (int)ifindex || !is_target_request(&frame, source, target, target_mac))
@@ -192,9 +179,8 @@ int	main(int argc, char **argv)
 		printf("Now sending an ARP reply to the target address with spoofed source, please wait...\n");
 		if (!send_reply(fd, ifindex, &frame, source, source_mac))
 		{
-			fprintf(stderr, "ft_malcolm: sendto: %s\n", strerror(errno));
 			close(fd);
-			return 1;
+			return fail("Sendto: %s\n", strerror(errno));
 		}
 		printf("Sent an ARP reply packet, you may now check the arp table on the target.\n");
 		break;
