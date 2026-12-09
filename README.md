@@ -19,4 +19,4 @@ To see live ARP requests sent, use `sudo tcpdump -ni interface -e arp`
 
 e.g. `sudo tcpdump -ni enp0s8 -e arp`
 
-To check if the arp cache poisoning has worked, run on target machine: `ip neigh show source_ip`
+After the first matching ARP request, the program repeats its spoofed reply every two seconds until Ctrl+C. To check the target's neighbor entry, run on the target machine: `watch -n 1 'ip neigh show source_ip'`.

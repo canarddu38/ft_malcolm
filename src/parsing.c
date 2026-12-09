@@ -1,4 +1,5 @@
 #include "ft_malcolm.h"
+#include "libft.h"
 
 static int	hex_value(char c)
 {
@@ -20,7 +21,7 @@ int	parse_mac(const char *text, uint8_t mac[6])
 	int	first_char;
 	int	second_char;
 
-	if (!text || strlen(text) != 17)
+	if (!text || ft_strlen(text) != 17)
 		return 0;
 	
 	i = 0;
@@ -34,5 +35,5 @@ int	parse_mac(const char *text, uint8_t mac[6])
 		mac[i] = (uint8_t)(first_char * 16 + second_char);
 		i++;
 	}
-	return (1);
+	return 1;
 }

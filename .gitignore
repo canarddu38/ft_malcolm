@@ -1,3 +1,4 @@
 *.o
 *.d
 ft_malcolm
+libft.a

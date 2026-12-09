@@ -2,7 +2,6 @@
 #define FT_MALCOLM_H
 
 #include <stdio.h>
-#include <stdlib.h>
 #include <stdint.h>
 #include <string.h>
 #include <unistd.h>
@@ -15,8 +14,6 @@
 #include <netinet/if_ether.h>
 #include <netpacket/packet.h>
 #include <ifaddrs.h>
-
-#define ETH_P_ARP 0x0806
 
 typedef struct
 {
