@@ -17,6 +17,7 @@ src/%.o: src/%.c src/ft_malcolm.h
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
+	@make -C libft clean
 	rm -f $(OBJ) $(LIBFT)
 
 fclean: clean

@@ -14,6 +14,7 @@
 #include <netinet/if_ether.h>
 #include <netpacket/packet.h>
 #include <ifaddrs.h>
+#include <netdb.h>
 
 typedef struct
 {
