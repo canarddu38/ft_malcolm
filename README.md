@@ -35,7 +35,7 @@ After the first matching ARP request, the program repeats its spoofed reply ever
 ## Bonuses
 
 As additional features I have implemented:
-- A way to show raw ethernet frames in ascii to view what is exactly going on.
-- Decimal Notation of IPV4 addresses.
+- A way to show raw ethernet frames in ascii to view what is exactly going on. (`-v` or `--verbose` options)
+- Decimal Notation of IPV4 addresses. (see [here to convert](https://dnschecker.org/ip-to-decimal.php))
 - Hostname Resolution
-- Looped ARP poisoning
+- Looped ARP poisoning (`-r` or `--repeat` options)
